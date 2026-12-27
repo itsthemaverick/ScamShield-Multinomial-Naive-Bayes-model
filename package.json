@@ -1,0 +1,19 @@
+{
+  "name": "scamshield-ai-node",
+  "version": "1.0.0",
+  "description": "ScamShield AI — Lightweight Scam & Phishing Detection Web Application (Node.js + Express, Render-ready)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "train": "node train_model.js",
+    "evaluate": "node evaluate_model.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  }
+}

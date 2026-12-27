@@ -1,0 +1,106 @@
+<%- include("partials/header", { pageTitle: "Model Information" }) %>
+
+<h1 class="page-title">Model Information &amp; Evaluation</h1>
+<p class="page-subtitle">
+  Transparent documentation of the pure Node.js machine learning model, dataset, holdout metrics, and limitations.
+</p>
+
+<% if (!modelLoaded) { %>
+<div class="alert alert-warning">
+  <strong>Trained Model Not Found:</strong> <%= modelWarning %>
+</div>
+<% } else { %>
+<section class="panel">
+  <h2 class="panel-title">Active Local Model</h2>
+  <table class="data-table">
+    <tbody>
+      <tr>
+        <th>Selected Classifier</th>
+        <td><%= metadata.selected_model || "Local Linear Classifier" %></td>
+      </tr>
+      <tr>
+        <th>Feature Extraction</th>
+        <td>
+          <%= metadata.vectorizer ? metadata.vectorizer.type : "TF-IDF" %>
+          <% if (metadata.vectorizer) { %>
+            (Vocabulary: <%= metadata.vectorizer.vocabulary_size.toLocaleString() %> terms, n-grams: <%= JSON.stringify(metadata.vectorizer.ngram_range) %>)
+          <% } %>
+        </td>
+      </tr>
+      <tr>
+        <th>Training Dataset</th>
+        <td>
+          <% if (metadata.dataset) { %>
+            <%= metadata.dataset.name %> &mdash; <%= metadata.dataset.total_messages.toLocaleString() %> messages
+            (<%= metadata.dataset.ham_messages.toLocaleString() %> legitimate, <%= metadata.dataset.spam_messages.toLocaleString() %> spam)
+          <% } else { %>
+            UCI SMS Spam Collection
+          <% } %>
+        </td>
+      </tr>
+      <tr>
+        <th>Validation Split</th>
+        <td><%= metadata.dataset ? metadata.dataset.split_strategy : "80/20 stratified" %></td>
+      </tr>
+      <tr>
+        <th>Model Version &amp; Build Time</th>
+        <td>v<%= metadata.model_version || "1.0.0" %> (<%= metadata.trained_at_utc || "Local build" %>)</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<% if (metadata.comparison) { %>
+<section class="panel">
+  <h2 class="panel-title">Holdout Test Set Comparison</h2>
+  <p>
+    Both models were trained and evaluated on the exact same stratified 20% holdout split.
+    Special attention is given to <strong>False Negatives</strong> (actual scams missed by the classifier),
+    because an undetected scam can lead to direct financial loss.
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th class="num">Accuracy</th>
+        <th class="num">Precision</th>
+        <th class="num">Recall</th>
+        <th class="num">F1-Score</th>
+        <th class="num">False Negatives</th>
+        <th class="num">False Positives</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% Object.entries(metadata.comparison).forEach(function([name, m]) { %>
+      <tr>
+        <td>
+          <strong><%= name %></strong>
+          <%= name === metadata.selected_model ? " (Active)" : "" %>
+        </td>
+        <td class="num"><%= (m.accuracy * 100).toFixed(2) %>%</td>
+        <td class="num"><%= (m.precision * 100).toFixed(2) %>%</td>
+        <td class="num"><%= (m.recall * 100).toFixed(2) %>%</td>
+        <td class="num"><%= (m.f1_score * 100).toFixed(2) %>%</td>
+        <td class="num"><%= m.confusion_matrix.false_negative %></td>
+        <td class="num"><%= m.confusion_matrix.false_positive %></td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</section>
+<% } %>
+
+<section class="panel">
+  <h2 class="panel-title">Known Limitations</h2>
+  <ul class="advice-list">
+    <% if (metadata.limitations && metadata.limitations.length) { %>
+      <% metadata.limitations.forEach(function(item) { %>
+      <li><%= item %></li>
+      <% }); %>
+    <% } %>
+    <li>Confidence scores measure similarity to training examples and are never a 100% guarantee that a message is safe or fraudulent.</li>
+  </ul>
+</section>
+<% } %>
+
+<%- include("partials/footer") %>

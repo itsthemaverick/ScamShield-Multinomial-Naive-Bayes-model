@@ -1,0 +1,28 @@
+<%- include("partials/header", { pageTitle: "About" }) %>
+
+<h1 class="page-title">About <%= appName %></h1>
+<p class="page-subtitle">
+  A lightweight Node.js &amp; Express cybersecurity utility built for instant Render deployment with zero external AI APIs.
+</p>
+
+<section class="panel">
+  <h2 class="panel-title">How It Works</h2>
+  <p>
+    <%= appName %> combines two transparent, locally executed detection layers inside a single Node.js service:
+  </p>
+  <ol class="advice-list">
+    <li><strong>Local Machine Learning Classifier:</strong> Normalizes text, extracts TF-IDF unigram/bigram features, and scores the message using weights trained on the UCI SMS Spam Collection stored in <code>model/model.json</code>.</li>
+    <li><strong>Deterministic Rule-Based Pattern Detector:</strong> Scans the original text across 10 high-risk scam categories (OTP requests, KYC/bank harvesting, account suspension threats, shortened URLs, fake lotteries, urgent pressure, and more) and highlights matched phrases safely.</li>
+  </ol>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Privacy &amp; Security Guarantees</h2>
+  <ul class="advice-list">
+    <li><strong>Zero External AI APIs:</strong> All inference happens locally inside the Node.js process with no third-party calls.</li>
+    <li><strong>Zero Message Retention:</strong> Submitted messages are analyzed in memory and discarded immediately; they are never written to a database or log file.</li>
+    <li><strong>XSS &amp; Abuse Protection:</strong> Enforces strict Content-Security-Policy headers, HTML escaping prior to phrase highlighting, a 5,000-character limit, and per-IP rate limiting.</li>
+  </ul>
+</section>
+
+<%- include("partials/footer") %>

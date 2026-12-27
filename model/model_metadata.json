@@ -1,0 +1,66 @@
+{
+  "model_version": "1.0.0",
+  "trained_at_utc": "2026-12-27 10:44 UTC",
+  "selected_model": "Multinomial Naive Bayes",
+  "dataset": {
+    "name": "UCI SMS Spam Collection",
+    "total_messages": 5572,
+    "ham_messages": 4825,
+    "spam_messages": 747,
+    "train_size": 4458,
+    "test_size": 1114,
+    "split_strategy": "80/20 stratified (seed=42)"
+  },
+  "vectorizer": {
+    "type": "TF-IDF (Pure Node.js)",
+    "vocabulary_size": 7781,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "sublinear_tf": true
+  },
+  "selected_metrics": {
+    "accuracy": 0.9874,
+    "precision": 0.9927,
+    "recall": 0.9128,
+    "f1_score": 0.951,
+    "confusion_matrix": {
+      "true_negative": 964,
+      "false_positive": 1,
+      "false_negative": 13,
+      "true_positive": 136
+    }
+  },
+  "comparison": {
+    "Multinomial Naive Bayes": {
+      "accuracy": 0.9874,
+      "precision": 0.9927,
+      "recall": 0.9128,
+      "f1_score": 0.951,
+      "confusion_matrix": {
+        "true_negative": 964,
+        "false_positive": 1,
+        "false_negative": 13,
+        "true_positive": 136
+      }
+    },
+    "Logistic Regression": {
+      "accuracy": 0.9865,
+      "precision": 0.9527,
+      "recall": 0.9463,
+      "f1_score": 0.9495,
+      "confusion_matrix": {
+        "true_negative": 958,
+        "false_positive": 7,
+        "false_negative": 8,
+        "true_positive": 141
+      }
+    }
+  },
+  "limitations": [
+    "Trained primarily on historical English SMS messages from the UCI SMS Spam Collection.",
+    "Modern phishing lures (regional banking/UPI scripts or new phrasing) may differ from older SMS spam, so the 10-category rule engine always runs alongside the ML classifier.",
+    "Class imbalance (~13.4% spam vs ~86.6% ham) means accuracy alone is insufficient; spam recall and false negatives are tracked explicitly."
+  ]
+}

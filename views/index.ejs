@@ -1,0 +1,133 @@
+<%- include("partials/header", { pageTitle: "Message Analyzer" }) %>
+
+<h1 class="page-title">Message Security Analyzer</h1>
+<p class="page-subtitle">
+  Paste any suspicious SMS, WhatsApp message, email, or notification below. Analysis runs locally in Node.js with zero external AI APIs.
+</p>
+
+<% if (modelWarning) { %>
+<div class="alert alert-warning" role="alert">
+  <strong>Notice:</strong> <%= modelWarning %>
+</div>
+<% } %>
+
+<% if (errorMessage) { %>
+<div class="alert alert-error" role="alert">
+  <strong>Input Error:</strong> <%= errorMessage %>
+</div>
+<% } %>
+
+<section class="panel" aria-labelledby="input-heading">
+  <div class="panel-header">
+    <h2 id="input-heading" class="panel-title">Inspect Message</h2>
+    <span id="char-count" class="char-counter">0 / <%= maxMessageLength.toLocaleString() %> characters</span>
+  </div>
+
+  <form method="POST" action="/" autocomplete="off">
+    <label for="message-input" class="field-label">Message Text</label>
+    <textarea
+      id="message-input"
+      name="message"
+      class="message-textarea"
+      maxlength="<%= maxMessageLength %>"
+      placeholder="Paste the full text of the suspicious SMS, WhatsApp message, email, or alert here..."
+      required
+    ><%= submittedText %></textarea>
+
+    <div class="form-toolbar">
+      <div class="button-group">
+        <button type="submit" class="btn btn-primary">Analyze Message</button>
+        <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+      </div>
+      <span class="char-counter">Messages are never logged or stored.</span>
+    </div>
+  </form>
+
+  <div class="sample-bar">
+    <span>Test examples:</span>
+    <button type="button" class="btn-sample" data-sample="scam">Bank KYC / OTP Scam</button>
+    <button type="button" class="btn-sample" data-sample="suspicious">Unsolicited Job Offer</button>
+    <button type="button" class="btn-sample" data-sample="safe">Normal Personal Message</button>
+  </div>
+</section>
+
+<% if (result) { %>
+<section class="panel" aria-labelledby="result-heading">
+  <div class="panel-header">
+    <h2 id="result-heading" class="panel-title">Analysis Report</h2>
+    <span class="char-counter">
+      <%= result.model_loaded ? "ML Classifier + Rule Engine" : "Rule Engine Only (Fallback)" %>
+    </span>
+  </div>
+
+  <div class="result-banner status-<%= result.status_code %>">
+    <div>
+      <div class="verdict-label">Classification</div>
+      <div class="verdict-value"><%= result.classification %></div>
+    </div>
+
+    <div class="metrics-strip">
+      <div class="metric-box">
+        <div class="metric-title">Risk Level</div>
+        <div class="metric-number"><%= result.risk_level %></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Model Confidence</div>
+        <div class="metric-number">
+          <%= result.confidence_percent !== null ? result.confidence_percent + "%" : "N/A" %>
+        </div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Rules Triggered</div>
+        <div class="metric-number"><%= result.matched_rules.length %></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-section">
+    <h3>Plain-Language Summary</h3>
+    <p><%= result.explanation %></p>
+  </div>
+
+  <div class="result-section">
+    <h3>Message Inspection (Highlighted Indicators)</h3>
+    <div class="highlighted-box"><%- result.highlighted_message %></div>
+  </div>
+
+  <div class="result-section">
+    <h3>Detected Suspicious Patterns</h3>
+    <% if (result.matched_rules.length > 0) { %>
+    <ul class="pattern-list">
+      <% result.matched_rules.forEach(function(rule) { %>
+      <li>
+        <span class="severity-tag severity-<%= rule.severity %>"><%= rule.severity %></span>
+        <strong><%= rule.category %>:</strong> <%= rule.description %>
+        <div>
+          <% rule.matches.forEach(function(phrase) { %>
+          <span class="phrase-chip"><%= phrase %></span>
+          <% }); %>
+        </div>
+      </li>
+      <% }); %>
+    </ul>
+    <% } else { %>
+    <p>No specific rule-based scam keywords or suspicious URL patterns were matched.</p>
+    <% } %>
+  </div>
+
+  <div class="result-section">
+    <h3>Recommended Safety Actions</h3>
+    <ul class="advice-list">
+      <% result.recommendations.forEach(function(action) { %>
+      <li><%= action %></li>
+      <% }); %>
+    </ul>
+  </div>
+
+  <div class="disclaimer-box">
+    <strong>Important Disclaimer:</strong> <%= result.disclaimer %>
+  </div>
+</section>
+<% } %>
+
+<%- include("partials/footer") %>
