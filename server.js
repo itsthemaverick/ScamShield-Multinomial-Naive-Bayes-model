@@ -201,8 +201,10 @@ function createApp(options = {}) {
   return app;
 }
 
+const app = createApp();
+app.createApp = createApp;
+
 if (require.main === module) {
-  const app = createApp();
   const server = app.listen(config.PORT, config.HOST, () => {
     console.log("================================================================");
     console.log(`  ${config.APP_NAME} v${config.APP_VERSION} (Node.js / Express)`);
@@ -221,4 +223,4 @@ if (require.main === module) {
   process.on("SIGTERM", shutdown);
 }
 
-module.exports = { createApp };
+module.exports = app;
